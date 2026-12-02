@@ -1,8 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'features/auth/welcome_screen.dart';
-import 'features/home/home_placeholder.dart';
+import 'features/home/main_shell.dart';
 
 class CairnApp extends StatelessWidget {
   const CairnApp({super.key});
@@ -12,6 +13,7 @@ class CairnApp extends StatelessWidget {
     return MaterialApp(
       title: 'CAIRN',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const CairnScrollBehavior(),
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF2E7D32),
         useMaterial3: true,
@@ -24,7 +26,8 @@ class CairnApp extends StatelessWidget {
   }
 }
 
-/// Shows Welcome when logged out and Home when logged in.
+/// Shows Welcome when logged out and the main app (dashboard + tabs)
+/// when logged in.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -38,10 +41,20 @@ class AuthGate extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        return snapshot.hasData
-            ? const HomePlaceholder()
-            : const WelcomeScreen();
+        return snapshot.hasData ? const MainShell() : const WelcomeScreen();
       },
     );
   }
+}
+
+/// Lets the mouse drag-scroll (needed for the emulator on a laptop).
+/// Real phones use touch, so this changes nothing for them.
+class CairnScrollBehavior extends MaterialScrollBehavior {
+  const CairnScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    ...super.dragDevices,
+    PointerDeviceKind.mouse,
+  };
 }
